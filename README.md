@@ -4,6 +4,8 @@
 
 프로젝트 개발자: **hsp1324**
 
+문의나 개선사항 제보는 [랑그릿사 II 한국어 패치 오픈채팅방](https://open.kakao.com/o/gAnr1XKi)에 남겨 주세요. 채팅방에서 패처 없이 바로 사용할 수 있는 3종 완성 ROM도 안내받을 수 있습니다.
+
 > 최신 배포 버전은 `v1.4.2`입니다. 세 가지 완성판은
 > GitHub Releases의 Windows·Linux·macOS 패처로 일본판 ROM에 적용해 사용합니다.
 > 동작은 `RetroArch`(Genesis Plus GX 기준) 환경에서 검증되었으므로 우선적으로
