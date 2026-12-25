@@ -150,8 +150,8 @@ def player_readme(target_release: str) -> bytes:
     return f"""랑그릿사 II 한국어판 ROM 업데이트 ({target_release})
 
 중요
-1. 에뮬레이터를 완전히 종료합니다.
-2. 게임 안에서 저장한 뒤 업데이트합니다.
+1. 게임 안에서 저장한 뒤 에뮬레이터를 완전히 종료합니다.
+2. 기존 ROM과 게임 내 저장 파일(.srm)을 백업합니다.
 3. 상태 저장(save state)은 ROM 코드 주소를 포함할 수 있어 호환을 보장하지 않습니다.
 4. 이 패치는 SRAM, .srm, .sav, .state 파일을 열거나 수정하지 않습니다.
 

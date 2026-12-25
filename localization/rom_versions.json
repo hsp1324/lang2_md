@@ -4,27 +4,27 @@
   "current_profile": "normal",
   "profiles": {
     "pure": {
-      "status": "release_candidate",
-      "release_id": "ko-original-1.4.2",
-      "translation_version": "1.4.2",
+      "status": "released",
+      "release_id": "ko-original-1.4.3",
+      "translation_version": "1.4.3",
       "balance_version": null,
-      "base_release": "ko-original-1.4.1",
+      "base_release": "ko-original-1.4.2",
       "save_format": "lang2-ko-sram-v1"
     },
     "normal": {
-      "status": "release_candidate",
-      "release_id": "ko-normal-1.4.2",
-      "translation_version": "1.4.2",
+      "status": "released",
+      "release_id": "ko-normal-1.4.3",
+      "translation_version": "1.4.3",
       "balance_version": null,
-      "base_release": "ko-normal-1.4.1",
+      "base_release": "ko-normal-1.4.2",
       "save_format": "lang2-ko-sram-v1"
     },
     "hard": {
-      "status": "release_candidate",
-      "release_id": "ko-hard-1.4.2",
-      "translation_version": "1.4.2",
-      "balance_version": "1.4.2",
-      "base_release": "ko-hard-1.4.1",
+      "status": "released",
+      "release_id": "ko-hard-1.4.3",
+      "translation_version": "1.4.3",
+      "balance_version": "1.4.3",
+      "base_release": "ko-hard-1.4.2",
       "save_format": "lang2-ko-sram-v1"
     }
   }

@@ -770,6 +770,7 @@ def build_hard_rom(
             approval,
         )
     verify_applied_hard_mode(payload, plan)
+    model["status"] = profile["status"]
     model["release"] = {
         "release_id": profile["release_id"],
         "translation_version": profile["translation_version"],

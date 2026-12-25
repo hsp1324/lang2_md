@@ -2,22 +2,22 @@
   "schema_version": 1,
   "package_type": "langrisser2-korean-rom-update",
   "save_format": "lang2-ko-sram-v1",
-  "current_release": "ko-hard-1.4.2",
+  "current_release": "ko-hard-1.4.3",
   "version_policy": {
     "keep_candidate_version_until_user_declares_release": true,
-    "candidate_translation_version": "1.4.2",
-    "candidate_balance_version": "1.4.2"
+    "candidate_translation_version": "1.4.3",
+    "candidate_balance_version": "1.4.3"
   },
   "releases": [
     {
-      "release_id": "ko-hard-1.4.2",
-      "rom_path": "roms/builds/Langrisser II (Korean Hard v1.4.2).md",
+      "release_id": "ko-hard-1.4.3",
+      "rom_path": "roms/builds/Langrisser II (Korean Hard v1.4.3).md",
       "size": 4194304,
-      "md_checksum": "5876",
-      "sha256": "fb366b9ed905d828bdf84b7aecb7fbaac016e8d07a379033082f24718bdd7f55",
+      "md_checksum": "DDB8",
+      "sha256": "2d3053ab5407b0b3db0ee59fb80fa5655f1c143b9cbfac81425909460ff11ffe",
       "sram_descriptor": "5241F8200040000100403FFF",
       "save_format": "lang2-ko-sram-v1",
-      "status": "release_candidate"
+      "status": "released"
     }
   ],
   "candidate_history": [
@@ -218,6 +218,17 @@
       "save_format": "lang2-ko-sram-v1",
       "status": "superseded_release_candidate",
       "superseded_by": "fb366b9ed905d828bdf84b7aecb7fbaac016e8d07a379033082f24718bdd7f55"
+    },
+    {
+      "release_id": "ko-hard-1.4.2",
+      "rom_path": "roms/builds/Langrisser II (Korean Hard v1.4.2).md",
+      "size": 4194304,
+      "md_checksum": "5876",
+      "sha256": "fb366b9ed905d828bdf84b7aecb7fbaac016e8d07a379033082f24718bdd7f55",
+      "sram_descriptor": "5241F8200040000100403FFF",
+      "save_format": "lang2-ko-sram-v1",
+      "status": "superseded_release_candidate",
+      "superseded_by": "2d3053ab5407b0b3db0ee59fb80fa5655f1c143b9cbfac81425909460ff11ffe"
     }
   ],
   "rejected_regressions": [

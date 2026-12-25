@@ -15,9 +15,9 @@
 - 필요한 승인 문구: `표준 하드로 해줘`
 - 원작 디자인판 수정: 없음
 - 일반판 수정: 없음
-- 하드 후보 ROM: `roms/builds/Langrisser II (Korean Hard v1.4.2).md`
-- 하드 체크섬: `5876`
-- 하드 SHA-256: `fb366b9ed905d828bdf84b7aecb7fbaac016e8d07a379033082f24718bdd7f55`
+- 하드 후보 ROM: `roms/builds/Langrisser II (Korean Hard v1.4.3).md`
+- 하드 체크섬: `DDB8`
+- 하드 SHA-256: `2d3053ab5407b0b3db0ee59fb80fa5655f1c143b9cbfac81425909460ff11ffe`
 
 ## 승인·적용 요약
 

@@ -2071,6 +2071,11 @@ JOIN_CLASS_CHOICE_OWNERSHIP_REJECT = 0x014D1C
 # the live tier-1 join gate; the wrapper treats the old value as stale data.
 JOIN_CLASS_CHOICE_LEGACY_ACTIVE_MARKER = 0x5A
 JOIN_CLASS_CHOICE_PENDING_MARKER = 0xA5
+# $1481E-$14828 initializes eight words at $AA00 to FFFF for *each*
+# commander. A choice uses the index and three candidate words. Keep a
+# tagged ID in the last word, scoped to this exact scan and saved in WRAM.
+JOIN_CLASS_CHOICE_TOKEN = 0xAA0E
+JOIN_CLASS_CHOICE_CURRENT_UNIT = 0xA9FC
 JOIN_CLASS_CHOICE_HAWK_LORD = 0x2B
 JOIN_CLASS_CHOICE_CROCO_LORD = 0x2C
 JOIN_CLASS_CHOICE_CUSTOM_CLASS_SOURCES = {
@@ -7163,32 +7168,15 @@ def patch_profile_scenario18_resident_loss(
 
 
 def build_join_class_choice_visibility_guard() -> bytes:
-    """Return a stock-compatible LV10 compare with a real-join gate.
+    """Defer *both* kinds of progression until an LV10 recruit can choose.
 
-    The caller branches on the Z flag immediately after this routine returns.
-    An active player target and every non-target commander therefore reproduce
-    ``cmpi.b #10,$2E(a0)`` exactly.  A target before its first player scenario,
-    in preparation at (0,0), or waiting off-map at an FF coordinate returns Z
-    clear.  A later stock progression pass can then open class choice after the
-    reinforcement has appeared and the player selects it.
+    At $1484E, Z set enters class change, but Z clear checks the EXP gauge
+    and may increment the level at $14868. An NPC can earn combat EXP before
+    the result callback. A deferred recruit must skip to the next record,
+    even on a rescan after somebody else's level-up.
 
-    The non-public v1.3.0 development build and released v1.3.1 can contain
-    Keith or Lester as Fighter LV10.  v1.3.2 removed Fighter from their
-    class-change chains and tried to migrate only records that were still
-    exactly LV10.  Once the broken chain let either commander reach LV11,
-    every later scan skipped that migration at the initial LV10 compare and
-    the invalid Fighter continued to level forever.  Dispatch the two legacy
-    records before the level compare, and restore every joining progression
-    field to its clean LV10 boundary once the commander is really on the
-    player's map.  This repairs public v1.3.1 LV10 and v1.3.2/v1.3.3 LV11+
-    saves while leaving pre-join NPCs and ordinary Runestone progression
-    untouched.
-
-    The same live-boundary check arms a one-shot SRAM marker only while the
-    target is really in its tier-1 class at LV10.  The post-class-change EXP
-    wrapper requires that marker, so a later Runestone restart cannot receive
-    the join bonus again merely because it selected one of the same tier-2
-    classes.
+    At a live join, repair over-levelled starters as well as old Fighter
+    saves. Later classes and levels below 10 keep the stock comparison.
     """
     code = _M68KCode()
 
@@ -7222,85 +7210,91 @@ def build_join_class_choice_visibility_guard() -> bytes:
         code.emit(bytes.fromhex("0C 28 00") + bytes((commander_id, 0x00, 0x01)))
         code.branch_byte(0x6700, f"target_{commander_id}")
 
-    # Every non-target commander keeps the stock comparison result.
-    code.emit("0C 28 00 0A 00 2E")
-    code.branch_word(0x6000, "return")
+    code.label("compare_level")
+    code.emit(JOIN_CLASS_CHOICE_VISIBILITY_HOOK_ORIGINAL)
+    code.label("return")
+    code.emit("4E 75")  # rts with the stock comparison flags
 
     for commander_id, row in JOIN_CLASS_CHOICE_RECORDS.items():
         code.label(f"target_{commander_id}")
-        first_scenario = int(row["first_player_scenario"])
         code.emit(
             bytes.fromhex("0C 42")
-            + first_scenario.to_bytes(2, "big")
-        )  # cmpi.w #first_player_scenario,d2
-        # Keep the 384-byte reservation by taking the nearby eligible branch
-        # with a byte displacement and retaining the far hidden word branch.
-        code.branch_byte(0x6400, "coordinates")  # bcc.b coordinates
-        code.branch_word(0x6000, "hidden")
+            + int(row["first_player_scenario"]).to_bytes(2, "big")
+        )
+        code.branch_byte(0x6500, "hidden")  # bcs: still an NPC
+        code.branch_byte(0x6000, "coordinates")
+
+    code.label("hidden")
+    code.emit(JOIN_CLASS_CHOICE_VISIBILITY_HOOK_ORIGINAL)
+    code.branch_byte(0x6500, "return")  # below 10: normal EXP handling
+    # The sole caller is JSR $31E200. Replace its return PC with the stock
+    # next-record address. RTS pops exactly the original JSR frame, leaving
+    # the scheduler stack, DBRA counter and the unspent EXP byte untouched.
+    code.emit(
+        bytes.fromhex("2E BC")
+        + JOIN_CLASS_CHOICE_OWNERSHIP_REJECT.to_bytes(4, "big")
+    )
+    code.emit("4E 75")
 
     code.label("coordinates")
-    code.emit("0C 28 00 FF 00 06")  # cmpi.b #$FF,6(a0) -- map X
-    code.branch_word(0x6700, "hidden")
-    code.emit("0C 28 00 FF 00 07")  # cmpi.b #$FF,7(a0) -- map Y
-    code.branch_word(0x6700, "hidden")
-    code.emit("4A 28 00 06")        # tst.b 6(a0)
-    code.branch_word(0x6600, "visible")  # nonzero X is a live coordinate
-    code.emit("4A 28 00 07")        # X=0: reject only when Y is also zero
-    code.branch_word(0x6700, "hidden")
-    code.label("visible")
+    code.emit("0C 28 00 FF 00 06")  # reinforcement waiting off-map
+    code.branch_byte(0x6700, "hidden")
+    code.emit("0C 28 00 FF 00 07")
+    code.branch_byte(0x6700, "hidden")
+    code.emit("4A 68 00 06")  # tst.w 6(a0): reject (0,0), allow either edge
+    code.branch_byte(0x6700, "hidden")
+    code.emit("08 28 00 05 00 08")  # same excluded record flag as $14B00
+    code.branch_byte(0x6600, "hidden")
+    code.emit(JOIN_CLASS_CHOICE_VISIBILITY_HOOK_ORIGINAL)
+    code.branch_byte(0x6500, "return")  # no repair below LV10
     for commander_id in JOIN_CLASS_CHOICE_RECORDS:
         code.emit(bytes.fromhex("0C 28 00") + bytes((commander_id, 0x00, 0x01)))
         code.branch_word(0x6700, f"visible_target_{commander_id}")
     code.branch_word(0x6000, "compare_level")
 
     for commander_id, row in JOIN_CLASS_CHOICE_RECORDS.items():
-        legacy_class = row.get("legacy_tier1_class")
         code.label(f"visible_target_{commander_id}")
+        legacy_class = row.get("legacy_tier1_class")
         if legacy_class is not None:
-            target = bytes(row["target"])
-            code.emit(
-                bytes.fromhex("0C 28 00")
-                + bytes((int(legacy_class), 0x00, 0x00))
-            )  # cmpi.b #legacy_class,0(a0)
-            code.branch_word(0x6600, f"arm_join_{commander_id}")
-            code.emit("0C 28 00 0A 00 2E")  # cmpi.b #10,$2E(a0)
-            code.branch_word(0x6500, f"arm_join_{commander_id}")  # below LV10
-            for value, runtime_offset in (
-                (int(row["tier1_class"]), 0x00),
-                (target[1], 0x39),
-                (10, 0x2E),
-                (target[3], 0x2F),
-                (target[4], 0x3A),
-                (target[5], 0x3B),
-            ):
-                code.emit(
-                    bytes.fromhex("11 7C 00")
-                    + bytes((value, 0x00, runtime_offset))
-                )  # move.b #value,runtime_offset(a0)
+            code.emit(bytes.fromhex("0C 28 00") + bytes((int(legacy_class), 0, 0)))
+            code.branch_byte(0x6700, f"repair_{commander_id}")
+        code.emit(bytes.fromhex("0C 28 00") + bytes((int(row["tier1_class"]), 0, 0)))
+        code.branch_word(0x6600, "compare_level")  # promoted or Runestone user
+        code.emit(JOIN_CLASS_CHOICE_VISIBILITY_HOOK_ORIGINAL)
+        code.branch_byte(0x6700, f"arm_join_{commander_id}")  # clean LV10
+
+        # Only invalid LV11+ starters and legacy Fighter LV10+ arrive here.
+        # Stock growth indexes a ten-entry table past its end above LV10.
+        # Restore the initial stats including the separately stored maximum
+        # MP ($1490E), which the result sync at $11C78 does not copy back.
+        code.label(f"repair_{commander_id}")
+        target = bytes(row["target"])
+        code.emit(bytes.fromhex("11 7C 00") + bytes((target[0], 0, 0)))
+        code.emit(bytes.fromhex("11 7C 00") + bytes((target[1], 0, 0x39)))
+        code.emit(bytes.fromhex("31 7C") + target[2:4] + b"\x00\x2E")  # LV/EXP
+        code.emit(bytes.fromhex("31 7C") + target[4:6] + b"\x00\x3A")  # AT/DF
+        max_mp = 0xA4CC + (commander_id - 1) * 0x18 + 1
+        code.emit(
+            bytes.fromhex("11 FC 00")
+            + bytes((target[1],))
+            + max_mp.to_bytes(2, "big")
+        )
 
         code.label(f"arm_join_{commander_id}")
-        code.emit("0C 28 00 0A 00 2E")  # only the LV10 join boundary arms
-        code.branch_word(0x6600, "compare_level")
         code.emit(
-            bytes.fromhex("0C 28 00")
-            + bytes((int(row["tier1_class"]), 0x00, 0x00))
-        )  # cmpi.b #tier1_class,0(a0)
-        code.branch_word(0x6600, "compare_level")
+            bytes.fromhex("31 FC")
+            + bytes((JOIN_CLASS_CHOICE_PENDING_MARKER, commander_id))
+            + JOIN_CLASS_CHOICE_TOKEN.to_bytes(2, "big")
+        )
+        # Retain the SRAM diagnostic byte used by the BlastEm matrix.
+        # Only the WRAM token can authorize a grant, even after state load.
         code.emit(
             bytes.fromhex("13 FC 00")
             + bytes((JOIN_CLASS_CHOICE_PENDING_MARKER,))
             + int(row["active_marker_address"]).to_bytes(4, "big")
-        )  # move.b #pending_marker,marker.l
+        )
         code.branch_word(0x6000, "compare_level")
 
-    code.label("compare_level")
-    code.emit("0C 28 00 0A 00 2E")  # visible: restore stock Z flag
-    code.branch_word(0x6000, "return")
-
-    code.label("hidden")
-    code.emit("4A 28 00 2E")  # tst.b $2E(a0); LV10 is nonzero, so Z clears
-    code.label("return")
-    code.emit("4E 75")
     result = code.finish()
     if (
         JOIN_CLASS_CHOICE_VISIBILITY_GUARD + len(result)
@@ -7421,13 +7415,10 @@ def patch_join_class_choice_ownership_guard(
 def build_join_class_choice_level_wrapper() -> bytes:
     """Resume the stock handler and apply only an armed join-time EXP grant.
 
-    The visibility gate writes ``JOIN_CLASS_CHOICE_PENDING_MARKER`` immediately
-    before a real tier-1 join choice.  A Runestone restart reaches this wrapper
-    through the same stock continuation, but has no pending marker and must
-    therefore retain the stock LV1/EXP0 result.  v1.3.6's old 0x5A value is
-    explicitly cleared without granting EXP so existing SRAM cannot retrigger
-    the join bonus.  Every valid tier-2 branch receives the same
-    character-specific raw EXP byte exactly once in every profile.
+    SRAM can survive a reset or a different manual slot, and a frontend
+    can restore WRAM without rolling SRAM back. Match the actual choice
+    record and its per-scan token instead. Clear both historical SRAM
+    markers but never let either grant EXP to a later Runestone user.
     """
     code = _M68KCode()
     code.emit(
@@ -7452,43 +7443,41 @@ def build_join_class_choice_level_wrapper() -> bytes:
         marker_address = int(row["active_marker_address"])
         code.label(f"commander_{commander_id}")
 
-        # v1.3.6 persisted 0x5A after the original join.  Treat it as stale
-        # save data, clear it, and never turn it into a fresh grant.
-        code.emit(
-            bytes.fromhex("0C 39 00")
-            + bytes((JOIN_CLASS_CHOICE_LEGACY_ACTIVE_MARKER,))
-            + marker_address.to_bytes(4, "big")
-        )
-        code.branch_word(0x6600, f"pending_{commander_id}")
+        for marker in (
+            JOIN_CLASS_CHOICE_LEGACY_ACTIVE_MARKER,
+            JOIN_CLASS_CHOICE_PENDING_MARKER,
+        ):
+            code.emit(
+                bytes.fromhex("0C 39 00")
+                + bytes((marker,))
+                + marker_address.to_bytes(4, "big")
+            )
+            code.branch_byte(0x6700, f"clear_{commander_id}")
+        code.branch_byte(0x6000, f"check_{commander_id}")
+        code.label(f"clear_{commander_id}")
         code.emit(bytes.fromhex("42 39") + marker_address.to_bytes(4, "big"))
-        code.branch_word(0x6000, "next")
 
-        # Only the one-shot marker armed at a genuine live tier-1 boundary may
-        # drive the branch-independent finite EXP grant.
-        code.label(f"pending_{commander_id}")
+        code.label(f"check_{commander_id}")
+        code.emit(bytes.fromhex("B1 F8") + JOIN_CLASS_CHOICE_CURRENT_UNIT.to_bytes(2, "big"))
+        code.branch_word(0x6600, "next")  # cmpa.l $A9FC.w,a0
         code.emit(
-            bytes.fromhex("0C 39 00")
-            + bytes((JOIN_CLASS_CHOICE_PENDING_MARKER,))
-            + marker_address.to_bytes(4, "big")
+            bytes.fromhex("0C 78")
+            + bytes((JOIN_CLASS_CHOICE_PENDING_MARKER, commander_id))
+            + JOIN_CLASS_CHOICE_TOKEN.to_bytes(2, "big")
         )
         code.branch_word(0x6600, "next")
+        code.emit(bytes.fromhex("42 78") + JOIN_CLASS_CHOICE_TOKEN.to_bytes(2, "big"))
         code.emit("74 00")           # moveq #0,d2
         code.emit("14 28 00 00")     # move.b 0(a0),d2
         for candidate in candidates:
             code.emit(bytes.fromhex("0C 02 00") + bytes((candidate,)))
             code.branch_word(0x6700, f"class_ok_{commander_id}")
-        # A pending marker paired with anything except the immediate tier-2
-        # result is stale/corrupt.  Drop it instead of leaking into a later
-        # Runestone choice.
-        code.emit(bytes.fromhex("42 39") + marker_address.to_bytes(4, "big"))
         code.branch_word(0x6000, "next")
 
         code.label(f"class_ok_{commander_id}")
         grant = join_raw_experience(commander_id)
         if grant == 0:
-            # A zero grant is still an owned join event.  Clear the inherited
-            # tier-1 EXP byte explicitly before consuming the marker so Keith
-            # cannot retain his Japanese row's partially filled bar.
+            # Keith's zero grant replaces the inherited tier-1 bar too.
             code.emit("42 28 00 2F")  # clr.b $2F(a0)
         else:
             code.emit(
@@ -7496,9 +7485,6 @@ def build_join_class_choice_level_wrapper() -> bytes:
                 + bytes((grant,))
                 + bytes.fromhex("00 2F")
             )
-        # The stock state machine consumes the finite EXP over later scans;
-        # clearing now prevents refills and makes Runestone restarts inert.
-        code.emit(bytes.fromhex("42 39") + marker_address.to_bytes(4, "big"))
         code.branch_word(0x6000, "next")
 
     result = code.finish()

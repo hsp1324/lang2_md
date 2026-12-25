@@ -1,5 +1,4 @@
 from pathlib import Path
-import re
 import unittest
 
 from tools import v142_release_assets as assets
@@ -30,7 +29,7 @@ class V142ReleaseAssetContractTests(unittest.TestCase):
                 self.assertIn("--clobber", workflow)
                 self.assertIn("--self-test", workflow)
 
-    def test_distribution_and_readme_use_the_v142_contract(self):
+    def test_distribution_uses_the_historical_v142_contract(self):
         document = DISTRIBUTION_DOC.read_text(encoding="utf-8")
         asset_block = document.split(
             "다음 플랫폼 패처를 정확히 5개만 올립니다.", 1
@@ -39,12 +38,3 @@ class V142ReleaseAssetContractTests(unittest.TestCase):
             tuple(line for line in asset_block.splitlines() if line),
             assets.PATCHER_ASSET_FILENAMES,
         )
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        links = re.findall(r"/releases/download/(v\d+\.\d+\.\d+)/", readme)
-        self.assertEqual(set(links), {"v1.4.2"})
-        for phrase in (
-            "1단계 LV10",
-            "경험치량은 원작과 같습니다",
-            "최신 New 클래스 디자인",
-        ):
-            self.assertIn(phrase, readme)

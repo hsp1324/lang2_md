@@ -27,6 +27,25 @@ The source-locked LV10 gate at `0x014848` branches to the stock class-choice
 path.  The normal selection handler writes the chosen class at `0x014C36` and
 resets the level to 1 at `0x014C3A`.
 
+## v1.4.3 pre-join EXP overflow
+
+The old visibility guard suppressed the menu by returning Z clear. At
+`0x01484E` that selects ordinary EXP processing. The increment at `0x014868`
+then takes a full LV10 bar to LV11. The equality check misses that commander
+on every subsequent scan. The historical Fighter repair also misses the
+current starter classes 06, 07 and 03.
+
+The deferred path now returns to the stock next-record loop at `0x014D1C`
+for LV10 and above. Below LV10 the ordinary gauge check still runs. A live
+over-levelled starter is reset to the clean join boundary, including maximum
+MP in the saved roster. The class-application continuation verifies both
+the current record pointer at A9FC and a tagged commander ID in the last
+scratch word AA0E. The scanner resets the latter before each record. This
+keeps grants local to one choice even if a state restore leaves SRAM alone.
+The old persistent bytes remain observable for diagnostics only.
+
+See [Genesis Plus GX reproduction and recovery](v1.4.3_validation.md).
+
 ## v1.3.1 to v1.3.6 public regression history
 
 `v1.3.0` was a non-public development tag, not a player release. The save

@@ -5,6 +5,7 @@ import unittest
 from PIL import Image
 
 from tools import build_class_change_probe_rom as probe_builder
+from tools.rom_update import md_checksum
 from tools import capture_class_change_application as application_tool
 from tools.run_blastem_sequence import GST_WORK_RAM_FILE_OFFSET
 
@@ -98,7 +99,11 @@ class CaptureClassChangeApplicationTests(unittest.TestCase):
                 runtime_record_index=0,
                 restore_commander_id=1,
             )
-            self.assertEqual(checksum, 0x4BBB)
+            # Pin the diagnostic patch delta independently of the release title
+            # and join code. v1.4.2 and v1.4.3 have the same probe delta.
+            base = md_checksum(probe_builder.DEFAULT_INPUT_ROM.read_bytes())
+            self.assertEqual((checksum - base) & 0xFFFF, 0x2C37)
+            self.assertEqual(checksum, md_checksum(output.read_bytes()))
             self.assertEqual(expected_class, 0x08)
             self.assertEqual(len(output.read_bytes()), 0x400000)
 

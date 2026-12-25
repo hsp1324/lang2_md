@@ -6,22 +6,37 @@
 
 문의나 개선사항 제보는 [랑그릿사 II 한국어 패치 오픈채팅방](https://open.kakao.com/o/gAnr1XKi)에 남겨 주세요. 채팅방에서 패처 없이 바로 사용할 수 있는 3종 완성 ROM도 안내받을 수 있습니다.
 
-> 최신 배포 버전은 `v1.4.2`입니다. 세 가지 완성판은
-> GitHub Releases의 Windows·Linux·macOS 패처로 일본판 ROM에 적용해 사용합니다.
-> 동작은 `RetroArch`(Genesis Plus GX 기준) 환경에서 검증되었으므로 우선적으로
-> `RetroArch` 사용을 권장합니다.
+> 최신 버전은 [v1.4.3](https://github.com/hsp1324/lang2_md/releases/tag/v1.4.3)입니다.
+> RetroArch의 Genesis Plus GX 코어에서 검증했습니다.
+>
+> **키스·레스터·제시카가 전직하지 않고 LV11 이상이 됐다면 기존 저장으로 이어서 플레이할 수 있습니다.**
+> Normal·Hard를 같은 판의 v1.4.3으로 업데이트하고 게임 안에서 저장한 파일을 불러오세요.
+> [출격 후 전직을 선택하는 방법](#기존-세이브로-업데이트하기)을 확인하세요.
 
 ## 가장 간단한 다운로드
 
 사용 중인 운영체제와 CPU에 맞는 패처를 받아 일본판 ROM에 적용합니다.
 
-- **Windows**: [Langrisser-II-Korean-Patcher-v1.4.2.exe](https://github.com/hsp1324/lang2_md/releases/download/v1.4.2/Langrisser-II-Korean-Patcher-v1.4.2.exe)
-- **Linux x86_64**: [Langrisser-II-Korean-Patcher-v1.4.2-linux-x86_64.tar.gz](https://github.com/hsp1324/lang2_md/releases/download/v1.4.2/Langrisser-II-Korean-Patcher-v1.4.2-linux-x86_64.tar.gz)
-- **Linux ARM64**: [Langrisser-II-Korean-Patcher-v1.4.2-linux-arm64.tar.gz](https://github.com/hsp1324/lang2_md/releases/download/v1.4.2/Langrisser-II-Korean-Patcher-v1.4.2-linux-arm64.tar.gz)
-- **macOS Apple Silicon**: [Langrisser-II-Korean-Patcher-v1.4.2-macos-arm64.app.zip](https://github.com/hsp1324/lang2_md/releases/download/v1.4.2/Langrisser-II-Korean-Patcher-v1.4.2-macos-arm64.app.zip)
-- **macOS Intel**: [Langrisser-II-Korean-Patcher-v1.4.2-macos-x86_64.app.zip](https://github.com/hsp1324/lang2_md/releases/download/v1.4.2/Langrisser-II-Korean-Patcher-v1.4.2-macos-x86_64.app.zip)
+- **Windows**: [Langrisser-II-Korean-Patcher-v1.4.3.exe](https://github.com/hsp1324/lang2_md/releases/download/v1.4.3/Langrisser-II-Korean-Patcher-v1.4.3.exe)
+- **Linux x86_64**: [Langrisser-II-Korean-Patcher-v1.4.3-linux-x86_64.tar.gz](https://github.com/hsp1324/lang2_md/releases/download/v1.4.3/Langrisser-II-Korean-Patcher-v1.4.3-linux-x86_64.tar.gz)
+- **Linux ARM64**: [Langrisser-II-Korean-Patcher-v1.4.3-linux-arm64.tar.gz](https://github.com/hsp1324/lang2_md/releases/download/v1.4.3/Langrisser-II-Korean-Patcher-v1.4.3-linux-arm64.tar.gz)
+- **macOS Apple Silicon**: [Langrisser-II-Korean-Patcher-v1.4.3-macos-arm64.app.zip](https://github.com/hsp1324/lang2_md/releases/download/v1.4.3/Langrisser-II-Korean-Patcher-v1.4.3-macos-arm64.app.zip)
+- **macOS Intel**: [Langrisser-II-Korean-Patcher-v1.4.3-macos-x86_64.app.zip](https://github.com/hsp1324/lang2_md/releases/download/v1.4.3/Langrisser-II-Korean-Patcher-v1.4.3-macos-x86_64.app.zip)
 
-검증값은 [v1.4.2 Release](https://github.com/hsp1324/lang2_md/releases/tag/v1.4.2)에서 확인할 수 있습니다.
+[완성 ROM 검증값](docs/player_patch_distribution_v1.4.3.md) · [RetroArch 테스트 화면](docs/v1.4.3_validation.md)
+
+기존 한국어 v1.4.2 ROM을 사용하는 분은 [Normal 업데이트 ZIP](dist/Langrisser-II-Normal-v1.4.2-to-v1.4.3.zip) 또는
+[Hard 업데이트 ZIP](dist/Langrisser-II-Hard-v1.4.2-to-v1.4.3.zip)으로 파일명을 유지하면서 갱신할 수도 있습니다.
+[업데이트 ZIP 사용법](docs/v1.4.3_validation.md#업데이트할-때)을 참고하세요.
+
+### v1.4.3 변경 사항
+
+- **Normal·Hard**에서 키스·레스터·제시카가 NPC로 싸우며 경험치를 채우면
+  전직을 건너뛰고 LV11 이상으로 계속 성장하던 문제를 고쳤습니다.
+  이제 합류 전에는 1단계 LV10을 유지하고 합류할 때 2단계 클래스를 고릅니다.
+- 이미 문제가 생긴 게임 내 저장도 복구합니다. 정상적으로 전직한 지휘관은 그대로 유지합니다.
+- 전직 선택 화면을 다시 불러와도 합류 경험치가 정상 지급되며, 룬스톤 사용 시에는 중복 지급되지 않습니다.
+- **Original**은 기존 합류 방식과 게임 로직을 유지합니다.
 
 ### v1.4.2 변경 사항
 
@@ -102,13 +117,13 @@
 - **최신 디자인 하드판(Hard)**: 최신 사용자 디자인과 한국어화에 적 지휘관·
   용병 강화 밸런스를 더하며 모든 상점에서 룬스톤과 메사이어소드를 판매합니다.
 
-현재 v1.4.2 패처는 일본판 ROM 또는 ZIP 하나를 고르면 위 세 ROM을 모두
+현재 v1.4.3 패처는 일본판 ROM 또는 ZIP 하나를 고르면 위 세 ROM을 모두
 생성합니다.
 
 ```text
-Langrisser II (Korean Original v1.4.2).md
-Langrisser II (Korean Normal v1.4.2).md
-Langrisser II (Korean Hard v1.4.2).md
+Langrisser II (Korean Original v1.4.3).md
+Langrisser II (Korean Normal v1.4.3).md
+Langrisser II (Korean Hard v1.4.3).md
 ```
 
 ## Windows에서 패치하기
@@ -124,26 +139,26 @@ EXE를 실행하고 일본판 ROM 또는 ZIP, 결과 폴더를 고른 뒤 `패�
 실행합니다.
 
 ```bash
-tar -xzf Langrisser-II-Korean-Patcher-v1.4.2-linux-x86_64.tar.gz
-chmod +x Langrisser-II-Korean-Patcher-v1.4.2-linux-x86_64
-./Langrisser-II-Korean-Patcher-v1.4.2-linux-x86_64
+tar -xzf Langrisser-II-Korean-Patcher-v1.4.3-linux-x86_64.tar.gz
+chmod +x Langrisser-II-Korean-Patcher-v1.4.3-linux-x86_64
+./Langrisser-II-Korean-Patcher-v1.4.3-linux-x86_64
 ```
 
 화면 없이 명령줄로도 실행할 수 있습니다.
 
 ```bash
-./Langrisser-II-Korean-Patcher-v1.4.2-linux-x86_64 \
+./Langrisser-II-Korean-Patcher-v1.4.3-linux-x86_64 \
   --rom "/path/to/Langrisser II (Japan).md" \
   --output-dir "/path/to/output"
 ```
 
-ARM64에서는 명령의 파일명을 `Langrisser-II-Korean-Patcher-v1.4.2-linux-arm64`로
+ARM64에서는 명령의 파일명을 `Langrisser-II-Korean-Patcher-v1.4.3-linux-arm64`로
 바꿉니다.
 
 ## macOS에서 패치하기
 
 M1 이후 Mac은 `macos-arm64.app.zip`, Intel Mac은 `macos-x86_64.app.zip`을
-받습니다. ZIP을 풀고 `Langrisser II Korean Patcher v1.4.2.app`을 실행합니다.
+받습니다. ZIP을 풀고 `Langrisser II Korean Patcher v1.4.3.app`을 실행합니다.
 이 패처는 Apple Developer ID로 공증되지 않았으므로 처음 한 번은 Finder에서
 앱을 오른쪽 클릭한 뒤 `열기`를 선택해야 할 수 있습니다. macOS 보안을
 전체적으로 끄지는 마세요.
@@ -151,7 +166,7 @@ M1 이후 Mac은 `macos-arm64.app.zip`, Intel Mac은 `macos-x86_64.app.zip`을
 터미널에서 실행하려면 앱 내부 실행 파일을 사용합니다.
 
 ```bash
-"./Langrisser II Korean Patcher v1.4.2.app/Contents/MacOS/Langrisser II Korean Patcher v1.4.2" \
+"./Langrisser II Korean Patcher v1.4.3.app/Contents/MacOS/Langrisser II Korean Patcher v1.4.3" \
   --rom "/path/to/Langrisser II (Japan).zip" \
   --output-dir "/path/to/output" \
   --save "/path/to/old-save.srm" \
@@ -185,7 +200,7 @@ roms/builds/Langrisser II (Korean).md
 roms/original/Langrisser II (Japan).md
 ```
 
-첫 번째 파일에는 Release에서 받은 일반판 ROM을 복사해 사용합니다.
+첫 번째 파일에는 패처로 생성한 일반판 ROM을 복사해 사용합니다.
 두 번째 일본판 ROM은 에디터가 원본 이름·클래스·그래픽을 대조하는 기준
 자료로 사용합니다. 현재 에디터의 편집 ROM 생성은 일반판을 기준으로 하며,
 하드판을 기준으로 직접 편집하는 기능은 제공하지 않습니다.
@@ -216,9 +231,7 @@ roms/builds/Langrisser II (Korean Editor Edit).md
 쓰는 실제 시작 클래스도 함께 바뀝니다. 별도의 `실제 시작 클래스` 선택기로
 이미 경로에 있는 상위 클래스부터 시작하게 할 수도 있습니다. 기존 `.srm`에
 이미 생성된 지휘관은 초기 로스터 변경이 소급되지 않으므로 새 게임에서
-확인해 주세요. Normal/Hard v1.4.2 ROM은 공개 구 버전 세이브의 키스·레스터가
-파이터 레벨 10 이상에서 막힌 경우를 게임 안에서 자동 복구합니다. `다음 클래스`를
-바꾸면 해당 클래스만 교체되며 그 뒤에
+확인해 주세요. `다음 클래스`를 바꾸면 해당 클래스만 교체되며 그 뒤에
 연결된 기존 전직 선택지는 유지됩니다.
 
 `클래스 체인지 → New 디자인`의 16×16 디자인 편집 결과는 현재 편집 ROM에
@@ -231,17 +244,16 @@ roms/builds/Langrisser II (Korean Editor Edit).md
 
 기존 게임 내 저장인 `.srm`은 새 버전에서도 이어서 사용할 수 있습니다.
 
-1. 기존 버전에서 게임 내 저장을 합니다.
-2. 에뮬레이터를 완전히 종료합니다.
-3. 기존 `.srm` 파일을 복사하여 원본을 보존합니다.
-4. 복사본의 기본 파일명을 새 ROM과 똑같이 맞춥니다.
-5. 새 ROM을 실행하고 게임 안의 `불러오기`로 저장을 엽니다.
+1. 기존 버전에서 게임 안의 저장 기능으로 저장합니다. 에뮬레이터를 완전히 종료하고 ROM과 `.srm`을 백업합니다.
+2. 같은 판의 v1.4.3 ROM을 준비합니다. 파일명이 바뀌었다면 저장 폴더에 있는 `.srm` 복사본의 기본 이름을 새 ROM과 맞춥니다.
+3. RetroArch의 자동 상태 불러오기를 끕니다. 타이틀에서 1.4.3을 확인한 뒤 게임 안의 **불러오기**로 저장을 엽니다.
+4. **이미 LV11 이상인 경우** 준비 화면에는 예전 레벨이 보일 수 있습니다. 해당 지휘관을 전장에 출격시키면 다음 성장 판정에서 전직을 고를 수 있습니다. 아직 NPC라면 정식 합류까지 진행하세요.
+5. 전직을 마친 뒤 다른 슬롯에 게임 내 저장을 해 두세요.
 
-예를 들어 새 ROM이 `Langrisser II (Korean Normal v1.4.2).md`이면 다음 저장
-파일이 생성됩니다.
+예를 들어 새 ROM이 `Langrisser II (Korean Normal v1.4.3).md`이면 저장 파일명은 다음과 같습니다.
 
 ```text
-Langrisser II (Korean Normal v1.4.2).srm
+Langrisser II (Korean Normal v1.4.3).srm
 ```
 
 에뮬레이터의 상태 저장 파일(`.state`, `.state*`, `.gst`)은 ROM 내부 코드와 실행 중 메모리를 포함하므로 다른 빌드와의 호환을 보장하지 않습니다. 업데이트 후 문제가 보이면 상태 저장 대신 게임 내 저장인 `.srm`으로 다시 시작해 주세요.
@@ -259,6 +271,9 @@ Langrisser II (Korean Normal v1.4.2).srm
 
 ## 문서
 
+- [v1.4.3 릴리스 노트와 전직 복구 안내](docs/release_notes_v1.4.3.md)
+- [v1.4.3 검증 기록](docs/v1.4.3_validation.md)
+- [v1.4.3 패치 배포 안내](docs/player_patch_distribution_v1.4.3.md)
 - [v1.4.2 릴리스 노트](docs/release_notes_v1.4.2.md)
 - [v1.4.2 검증 기록](docs/v1.4.2_validation.md)
 - [v1.4.2 패치 배포 안내](docs/player_patch_distribution_v1.4.2.md)

@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "status": "release_candidate",
+  "status": "released",
   "profile_id": "standard_hard_runestone_v1",
   "approval_confirmation": "표준 하드로 해줘",
   "base": {
     "size": 4194304,
-    "sha256": "81e39ae5c8ab7b61ae71c082a33ee5b2b45707631920d8df880173e09dd7de1b",
+    "sha256": "ea4e61ff76f826d569384c8877c5ad538b82801410f7a34e17a6b51547884c78",
     "sram_descriptor": "5241F8200040000100403FFF"
   },
   "hard": {
     "size": 4194304,
-    "header_checksum": "5876",
-    "sha256": "fb366b9ed905d828bdf84b7aecb7fbaac016e8d07a379033082f24718bdd7f55",
+    "header_checksum": "DDB8",
+    "sha256": "2d3053ab5407b0b3db0ee59fb80fa5655f1c143b9cbfac81425909460ff11ffe",
     "sram_descriptor": "5241F8200040000100403FFF"
   },
   "implementation": {
@@ -94,11 +94,11 @@
     "save_states_supported": false
   },
   "release": {
-    "release_id": "ko-hard-1.4.2",
-    "translation_version": "1.4.2",
-    "balance_version": "1.4.2",
-    "rom_filename": "Langrisser II (Korean Hard v1.4.2).md",
-    "header_title": "LANGRISSER II KOREAN T1.4.2 B1.4.2 BY HSP1324",
-    "output": "roms/builds/Langrisser II (Korean Hard v1.4.2).md"
+    "release_id": "ko-hard-1.4.3",
+    "translation_version": "1.4.3",
+    "balance_version": "1.4.3",
+    "rom_filename": "Langrisser II (Korean Hard v1.4.3).md",
+    "header_title": "LANGRISSER II KOREAN T1.4.3 B1.4.3 BY HSP1324",
+    "output": "roms/builds/Langrisser II (Korean Hard v1.4.3).md"
   }
 }

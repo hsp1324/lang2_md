@@ -3,6 +3,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from tools import build_class_change_probe_rom as probe_builder
+from tools.rom_update import md_checksum
 from tools import capture_class_change_transition as capture_tool
 
 
@@ -27,7 +28,11 @@ class CaptureClassChangeTransitionTests(unittest.TestCase):
                 current_class=0x0A,
                 runtime_record_index=1,
             )
-            self.assertEqual(checksum, 0x02C7)
+            # Pin the diagnostic patch delta independently of the release title
+            # and join code. v1.4.2 and v1.4.3 have the same probe delta.
+            base = md_checksum(probe_builder.DEFAULT_INPUT_ROM.read_bytes())
+            self.assertEqual((checksum - base) & 0xFFFF, 0xE343)
+            self.assertEqual(checksum, md_checksum(output.read_bytes()))
             self.assertEqual(candidates, (0x11, 0x12, 0x13))
             self.assertEqual(len(output.read_bytes()), 0x400000)
 

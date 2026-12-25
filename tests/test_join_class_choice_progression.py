@@ -442,11 +442,10 @@ class JoinClassChoiceProgressionTests(unittest.TestCase):
             )
         )
         self.assertEqual(sum(item.size for item in instructions), len(routine))
-        self.assertEqual(instructions[-1].mnemonic, "rts")
+        self.assertEqual(instructions[-1].mnemonic, "bra.w")
         self.assertIn(bytes.fromhex("0C 28 00 FF 00 06"), routine)
         self.assertIn(bytes.fromhex("0C 28 00 FF 00 07"), routine)
-        self.assertIn(bytes.fromhex("4A 28 00 06"), routine)
-        self.assertIn(bytes.fromhex("4A 28 00 07"), routine)
+        self.assertIn(bytes.fromhex("4A 68 00 06"), routine)  # (x,y) == (0,0)
         self.assertIn(
             bytes.fromhex("34 38")
             + builder.JOIN_CLASS_CHOICE_ACTIVE_SCENARIO.to_bytes(2, "big"),
@@ -621,7 +620,7 @@ class JoinClassChoiceProgressionTests(unittest.TestCase):
         self.assertEqual(len(routine), 380)
         self.assertEqual(
             hashlib.sha256(routine).hexdigest(),
-            "8b1a3d1cafc73e06bcd0f946c0456ab92b8a8d57b10a86902ad93e7700399698",
+            "adeb1ed1e57a31b33a832c65aa4771b8f6dc353231bd082e180a8349e248423f",
         )
         self.assertEqual(
             builder.JOIN_CLASS_CHOICE_VISIBILITY_GUARD + len(routine),
@@ -664,13 +663,15 @@ class JoinClassChoiceProgressionTests(unittest.TestCase):
                 and y != 0xFF
                 and (x != 0 or y != 0)
             )
-            legacy_repaired = (
+            needs_repair = (
                 live
-                and row.get("legacy_tier1_class") == class_id
-                and level >= 10
+                and (
+                    (row.get("legacy_tier1_class") == class_id and level >= 10)
+                    or (row["tier1_class"] == class_id and level > 10)
+                )
             )
-            effective_class = row["tier1_class"] if legacy_repaired else class_id
-            effective_level = 10 if legacy_repaired else level
+            effective_class = row["tier1_class"] if needs_repair else class_id
+            effective_level = 10 if needs_repair else level
             return (
                 live
                 and effective_class == row["tier1_class"]
@@ -678,17 +679,17 @@ class JoinClassChoiceProgressionTests(unittest.TestCase):
             )
 
         for commander_id, row in builder.JOIN_CLASS_CHOICE_RECORDS.items():
-            with self.subTest(commander_id=commander_id, case="fresh_join"):
-                self.assertTrue(
-                    armed(
-                        commander_id,
-                        row["first_player_scenario"],
-                        6,
-                        18,
-                        row["tier1_class"],
-                        10,
+            scenario = row["first_player_scenario"]
+            starter = row["tier1_class"]
+            for level in (9, 10, 11, 12):
+                with self.subTest(commander_id=commander_id, level=level):
+                    self.assertEqual(
+                        armed(commander_id, scenario, 6, 18, starter, level),
+                        level >= 10,
                     )
-                )
+                    self.assertFalse(
+                        armed(commander_id, scenario - 1, 6, 18, starter, level)
+                    )
             for candidate in row["tier2_candidates"]:
                 with self.subTest(
                     commander_id=commander_id,
@@ -745,20 +746,38 @@ class JoinClassChoiceProgressionTests(unittest.TestCase):
         self.assertEqual(identity_offset, 22)  # after context-gated scenario read
         self.assertLess(identity_offset, routine.index(level_gate))
 
-        lester = builder.JOIN_CLASS_CHOICE_RECORDS[9]
-        target = lester["target"]
-        restored_boundary = b"".join(
-            bytes.fromhex("11 7C 00") + bytes((value, 0x00, offset))
-            for value, offset in (
-                (lester["tier1_class"], 0x00),
-                (target[1], 0x39),
-                (10, 0x2E),
-                (target[3], 0x2F),
-                (target[4], 0x3A),
-                (target[5], 0x3B),
+        for commander_id, row in builder.JOIN_CLASS_CHOICE_RECORDS.items():
+            target = row["target"]
+            restored_boundary = (
+                bytes.fromhex("11 7C 00") + bytes((target[0], 0, 0))
+                + bytes.fromhex("11 7C 00") + bytes((target[1], 0, 0x39))
+                + bytes.fromhex("31 7C") + target[2:4] + bytes.fromhex("00 2E")
+                + bytes.fromhex("31 7C") + target[4:6] + bytes.fromhex("00 3A")
+                + bytes.fromhex("11 FC 00") + bytes((target[1],))
+                + (0xA4CD + 24 * (commander_id - 1)).to_bytes(2, "big")
             )
+            self.assertIn(restored_boundary, routine)
+
+    def test_deferred_join_skips_both_the_class_and_experience_paths(self):
+        # The old TST/RTS returned Z clear and sent full bars to ADDQ.B.
+        self.assertEqual(self.source[0x14868:0x1486C], bytes.fromhex("52 28 00 2E"))
+        self.assertEqual(self.source[0x14D1C:0x14D22], bytes.fromhex("D0 FC 00 60 51 C8"))
+        guard = builder.build_join_class_choice_visibility_guard()
+        self.assertIn(bytes.fromhex("2E BC 00 01 4D 1C 4E 75"), guard)
+
+    def test_choice_token_is_local_to_one_record_and_one_scan(self):
+        self.assertEqual(
+            self.source[0x1481E:0x1482E],
+            bytes.fromhex("72 07 74 FF 47 F9 FF FF AA 00 36 C2 51 C9 FF FC"),
         )
-        self.assertIn(restored_boundary, routine)
+        guard = builder.build_join_class_choice_visibility_guard()
+        wrapper = builder.build_join_class_choice_level_wrapper()
+        for commander in (7, 9, 10):
+            token = bytes((0xA5, commander, 0xAA, 0x0E))
+            self.assertIn(bytes.fromhex("31 FC") + token, guard)
+            self.assertIn(bytes.fromhex("0C 78") + token, wrapper)
+        self.assertEqual(wrapper.count(bytes.fromhex("B1 F8 A9 FC")), 3)
+        self.assertEqual(wrapper.count(bytes.fromhex("42 78 AA 0E")), 3)
 
     def test_legacy_fighter_recovery_requires_the_real_player_map(self) -> None:
         def recovered(
@@ -1086,28 +1105,17 @@ class JoinClassChoiceProgressionTests(unittest.TestCase):
             builder.JOIN_CLASS_CHOICE_LEGACY_ACTIVE_MARKER,
         )
 
-        def wrapper_action(marker: int, class_is_tier_two: bool) -> str:
-            if marker == builder.JOIN_CLASS_CHOICE_LEGACY_ACTIVE_MARKER:
-                return "clear_without_grant"
-            if marker != builder.JOIN_CLASS_CHOICE_PENDING_MARKER:
-                return "leave_unchanged"
-            if not class_is_tier_two:
-                return "clear_without_grant"
-            return "grant_join_experience"
-
-        self.assertEqual(wrapper_action(0, True), "leave_unchanged")
-        self.assertEqual(
-            wrapper_action(builder.JOIN_CLASS_CHOICE_LEGACY_ACTIVE_MARKER, True),
-            "clear_without_grant",
-        )
-        self.assertEqual(
-            wrapper_action(builder.JOIN_CLASS_CHOICE_PENDING_MARKER, False),
-            "clear_without_grant",
-        )
-        self.assertEqual(
-            wrapper_action(builder.JOIN_CLASS_CHOICE_PENDING_MARKER, True),
-            "grant_join_experience",
-        )
+        # Neither historical marker can reach a grant before the WRAM
+        # token and the $A9FC owner have been checked.
+        wrapper = builder.build_join_class_choice_level_wrapper()
+        for commander, row in builder.JOIN_CLASS_CHOICE_RECORDS.items():
+            marker = row["active_marker_address"].to_bytes(4, "big")
+            clear = wrapper.index(bytes.fromhex("42 39") + marker)
+            self.assertEqual(wrapper[clear+6:clear+10], bytes.fromhex("B1 F8 A9 FC"))
+            self.assertEqual(
+                wrapper[clear+14:clear+20],
+                bytes.fromhex("0C 78 A5") + bytes((commander, 0xAA, 0x0E)),
+            )
 
     def test_normal_fixed_grants_follow_each_selected_class_gauge(self) -> None:
         patched = bytearray(self.source)

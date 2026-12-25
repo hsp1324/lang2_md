@@ -1,0 +1,46 @@
+{
+  "game": "Langrisser II",
+  "release": "v1.4.3",
+  "schema_version": 1,
+  "source": {
+    "headered_size": 2097664,
+    "label": "Langrisser II (Japan)",
+    "sha256": "a6e10e82b1e8fd32d8e4ae2ce76ab689cd789d93f854aa1788abc1e9795ddb3b",
+    "size": 2097152
+  },
+  "targets": [
+    {
+      "description_ko": "원작 디자인·밸런스·합류 클래스에 한국어화만 적용",
+      "id": "pure",
+      "label_ko": "원작 한국어판",
+      "output_filename": "Langrisser II (Korean Original v1.4.3).md",
+      "output_sha256": "3ce3d77fe44ad3959bb4496e4877f06eadbdb2a8c8f4b269edb898a81d844743",
+      "output_size": 4194304,
+      "patch_filename": "original-v1.4.3.bps",
+      "patch_sha256": "1e1f1a69962ba4fcb5f75fe337294f99dd43537c253333b198358d1dacf37385",
+      "patch_size": 2285900
+    },
+    {
+      "description_ko": "최신 New 클래스 디자인과 한국어화, 키스·레스터·제시카의 1단 LV10 선택 합류 적용(지급 경험치는 원작과 동일)",
+      "id": "normal",
+      "label_ko": "최신 디자인 일반판",
+      "output_filename": "Langrisser II (Korean Normal v1.4.3).md",
+      "output_sha256": "f1a2e3361856f99b038f9d738842ed3664cc784d6c3c831884058f69106c8704",
+      "output_size": 4194304,
+      "patch_filename": "normal-v1.4.3.bps",
+      "patch_sha256": "f531ecbb7dafe5933d2c805a3b1345e103abe431945f6e667b99aa4b772da1a2",
+      "patch_size": 2286601
+    },
+    {
+      "description_ko": "최신 New 클래스 디자인·한국어화·하드 밸런스 및 전 상점 룬스톤·메사이어소드 적용",
+      "id": "hard",
+      "label_ko": "최신 디자인 하드판",
+      "output_filename": "Langrisser II (Korean Hard v1.4.3).md",
+      "output_sha256": "2d3053ab5407b0b3db0ee59fb80fa5655f1c143b9cbfac81425909460ff11ffe",
+      "output_size": 4194304,
+      "patch_filename": "hard-v1.4.3.bps",
+      "patch_sha256": "ae97e661c8ab0898146982264f5aa056ccebe671a9a0f2baa47188bc0cb18a8f",
+      "patch_size": 2289364
+    }
+  ]
+}
